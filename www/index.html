@@ -1791,6 +1791,26 @@ window.setTamperIcon = function(url){
         });
     }
     </script>
+
+<style id="ratio-menu-style">
+.ratio-menu-intro{padding:1rem 1.15rem .8rem;background:var(--drk);color:#f4e8d2;border-radius:1.25rem;margin-bottom:.85rem}
+.ratio-menu-intro h3{font-size:1.55rem;font-weight:800;line-height:1.1;margin:.25rem 0}
+.ratio-menu-intro p{font-size:.8rem;line-height:1.4;color:inherit;opacity:.85}
+.ratio-menu-tools{display:flex;gap:.45rem;overflow:auto;scrollbar-width:none;margin:.6rem 0}
+.ratio-menu-tools button{white-space:nowrap}
+.ratio-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.ratio-menu-card{position:relative;border:1px solid var(--bdr);border-radius:1.2rem;overflow:hidden;background:var(--card);min-width:0}
+.ratio-menu-card .ratio-product{display:block;width:100%;text-align:left;color:var(--text);background:none;border:0;padding:0}
+.ratio-product-photo{aspect-ratio:1.25;overflow:hidden;background:var(--bg2);display:grid;place-items:center;font-size:2.6rem}
+.ratio-product-photo img{width:100%;height:100%;object-fit:cover}
+.ratio-product-info{padding:.75rem}
+.ratio-product-info strong{display:block;font-size:.95rem;line-height:1.2}
+.ratio-product-info p{font-size:.74rem;color:var(--muted);line-height:1.35;margin:.35rem 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ratio-product-price{display:flex;align-items:center;justify-content:space-between;color:var(--acc);font-weight:800;margin-top:.5rem}
+.ratio-fav{position:absolute;right:.45rem;top:.45rem;width:34px;height:34px;border:1px solid var(--bdr);border-radius:50%;background:var(--card);color:var(--text);display:grid;place-items:center}
+.ratio-fav[aria-pressed="true"]{color:var(--acc);background:var(--acl)}
+@media(min-width:650px){.ratio-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 <div id="app" x-data="app" x-cloak>
@@ -2777,7 +2797,7 @@ window.setTamperIcon = function(url){
   </div>
   <div style="display:flex;flex-direction:column;gap:.875rem;">
     <template x-for="c in cafes" :key="c.id">
-      <button @click="isOpen(c)?openPG(c):toast2('Espera a que '+c.nombre+' abra para ordenar','🕐')" style="background:var(--card);border:1px solid var(--bdr);border-radius:var(--rxl);overflow:hidden;text-align:left;width:100%;box-shadow:0 8px 28px rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.04);transition:transform .5s var(--spring);" :style="!isOpen(c)?'opacity:.7':''" @mousedown="this.style.transform='scale(.98)'" @mouseup="this.style.transform=''">
+      <button @click="openPG(c)" style="background:var(--card);border:1px solid var(--bdr);border-radius:var(--rxl);overflow:hidden;text-align:left;width:100%;box-shadow:0 8px 28px rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.04);transition:transform .5s var(--spring);" :style="!isOpen(c)?'opacity:.7':''" @mousedown="this.style.transform='scale(.98)'" @mouseup="this.style.transform=''">
         <div style="position:relative;height:140px;overflow:hidden;background:var(--bg2);border-radius:var(--rxl) var(--rxl) 0 0;">
           <img x-show="c.logo" :src="c.logo" style="width:100%;height:100%;object-fit:cover;"><div x-show="!c.logo" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3.5rem;">☕</div>
           <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 38%,rgba(0,0,0,.55));"></div>
@@ -3756,7 +3776,7 @@ window.setTamperIcon = function(url){
         <span x-show="!sel.wifi&&!sel.petFriendly&&!sel.terraza&&!sel.estacionamiento&&!sel.enchufes&&!sel.musica&&!sel.vegano&&!sel.takeout&&!sel.reservaciones&&!sel.cowork" style="font-size:11px;color:var(--muted);font-weight:600;">Información de servicios no disponible</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:.625rem;">
-        <button x-show="isOpen(sel)" @click="openPGfD()" class="btn btn-d"><i class="fa-solid fa-motorcycle"></i> Ordenar Pick &amp; Go</button>
+        <button @click="openPGfD()" class="btn btn-d"><i class="fa-solid fa-book-open"></i> Ver menú y Pick &amp; Go</button>
         <div x-show="!isOpen(sel)" style="background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rl);padding:.875rem;display:flex;align-items:center;gap:.625rem;">
           <i class="fa-solid fa-clock" style="color:var(--muted);font-size:1.1rem;"></i>
           <div style="flex:1;"><p style="font-weight:700;font-size:.8rem;color:var(--text);">Cafetería cerrada</p><p style="font-size:11px;color:var(--muted);font-weight:500;">Espera a que abra para ordenar Pick &amp; Go</p></div>
@@ -3777,20 +3797,29 @@ window.setTamperIcon = function(url){
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
         <div style="display:flex;align-items:center;gap:.75rem;">
           <button @click="closePG()" style="width:30px;height:30px;background:var(--bg2);border-radius:50%;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-xmark" style="font-size:.78rem;color:var(--text);"></i></button>
-          <div><p style="font-weight:800;font-size:.875rem;color:var(--text);" x-text="sel.nombre"></p><p style="font-size:9.5px;color:var(--muted);font-weight:700;">Pick &amp; Go · Sin espera</p></div>
+          <div><p style="font-weight:800;font-size:.875rem;color:var(--text);" x-text="sel.nombre"></p><p style="font-size:9.5px;color:var(--muted);font-weight:700;">Pick &amp; Go · <span x-text="isOpen(sel)?'Abierto':'Cerrado · Solo consulta'"></span></p></div>
         </div>
         <div x-show="pgc.length>0" style="background:var(--acc);color:#fff;border-radius:.875rem;padding:.3rem .72rem;display:flex;align-items:center;gap:.3rem;font-size:10.5px;font-weight:800;"><i class="fa-solid fa-bag-shopping"></i><span x-text="pgc.reduce((s,i)=>s+i.qty,0)"></span></div>
+      </div>
+      <div class="ratio-menu-intro">
+        <p style="font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;">Carta digital · TAMPER</p>
+        <h3>¿Qué se te antoja hoy?</h3>
+        <p>Explora la carta, personaliza tu bebida y recoge tu pedido.</p>
       </div>
       <!-- search bar -->
       <div class="pg-search">
         <i class="fa-solid fa-magnifying-glass" style="color:var(--muted);font-size:.85rem;"></i>
-        <input x-model="pgSearch" type="text" placeholder="Buscar en el menú…" style="flex:1;background:none;border:none;outline:none;font-size:.85rem;font-weight:600;color:var(--text);">
+        <input x-model="pgSearch" @input="pgRecommended=null" type="text" placeholder="Buscar en el menú…" style="flex:1;background:none;border:none;outline:none;font-size:.85rem;font-weight:600;color:var(--text);">
         <button x-show="pgSearch" @click="pgSearch=''" style="color:var(--muted);"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="ratio-menu-tools">
+        <button class="chip" @click="recommendMenu()">✦ Recomiéndame algo</button>
+        <button class="chip" :class="pgFavoritesOnly?'on':''" @click="pgFavoritesOnly=!pgFavoritesOnly;pgRecommended=null;pgCat='Todo';pgSearch=''">♡ Favoritos</button>
       </div>
       <!-- category chips -->
       <div class="pg-cats" x-show="pgCategories.length>1">
         <template x-for="cat in pgCategories" :key="cat">
-          <button class="chip" :class="pgCat===cat?'on':''" @click="pgCat=cat" x-text="cat"></button>
+          <button class="chip" :class="pgCat===cat?'on':''" @click="pgCat=cat;pgRecommended=null;pgFavoritesOnly=false" x-text="cat"></button>
         </template>
       </div>
     </div>
@@ -3803,27 +3832,30 @@ window.setTamperIcon = function(url){
       <!-- Menú vacío o sin resultados -->
       <div x-show="!pgMenuLoading && pgmFiltered.length===0" style="text-align:center;padding:3rem;">
         <i class="fa-solid fa-mug-hot" style="font-size:2.5rem;color:var(--muted);display:block;margin-bottom:.75rem;opacity:.45;"></i>
-        <p style="font-weight:700;color:var(--muted);margin-bottom:.35rem;" x-text="pgm.length===0?'Menú no disponible':'Sin resultados'"></p>
+        <p style="font-weight:700;color:var(--muted);margin-bottom:.35rem;" x-text="pgm.length===0?'Menú no disponible':pgFavoritesOnly?'Aún no hay favoritos':'Sin resultados'"></p>
         <p x-show="pgm.length===0" style="font-size:11px;color:var(--muted);opacity:.7;font-weight:500;">Esta cafetería aún no ha publicado su menú</p>
         <button x-show="pgSearch" @click="pgSearch=''" style="margin-top:.75rem;font-size:11px;font-weight:800;color:var(--acc);background:none;border:none;">Limpiar búsqueda</button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:.625rem;">
+      <div class="ratio-menu-grid">
         <template x-for="item in pgmFiltered" :key="item.did||item.id">
-          <button @click="openItem(item)" class="pg-item">
-            <div class="pg-item-img"><img x-show="item.imageUrl" :src="item.imageUrl"><div x-show="!item.imageUrl" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;background:var(--bg2);">☕</div></div>
-            <div style="flex:1;min-width:0;text-align:left;">
-              <p style="font-weight:700;font-size:.9rem;color:var(--text);" x-text="item.name"></p>
-              <p style="font-size:10px;color:var(--muted);font-weight:600;margin-top:.12rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" x-text="item.desc||item.description||''"></p>
-              <div style="display:flex;align-items:center;gap:.4rem;margin-top:.4rem;">
-                <p style="font-weight:800;font-size:.95rem;color:var(--acc);" x-text="'$'+(item.price||0).toFixed(2)"></p>
-                <span x-show="item.modifiers&&item.modifiers.length>0" style="font-size:8px;font-weight:800;color:var(--muted);background:var(--bg2);border-radius:100vw;padding:.12rem .45rem;text-transform:uppercase;">Personalizable</span>
-                <span x-show="gpqTotal(item)>0" style="font-size:8.5px;font-weight:800;color:#fff;background:var(--acc);border-radius:100vw;padding:.12rem .45rem;">×<span x-text="gpqTotal(item)"></span> en carrito</span>
+          <article class="ratio-menu-card">
+            <button class="ratio-product" @click="isOpen(sel)?openItem(item):toast2('La cafetería está cerrada. Puedes consultar la carta.','🕐')">
+              <div class="ratio-product-photo" x-data="{photoError:false}">
+                <template x-if="item.imageUrl && !photoError"><img :src="item.imageUrl" :alt="item.name" loading="lazy" @error="photoError=true"></template>
+                <span x-show="!item.imageUrl || photoError" aria-hidden="true">☕</span>
               </div>
-            </div>
-            <div class="pg-item-add"><i class="fa-solid fa-plus"></i></div>
-          </button>
+              <div class="ratio-product-info">
+                <strong x-text="item.name"></strong>
+                <p x-show="item.desc||item.description" x-text="item.desc||item.description"></p>
+                <div class="ratio-product-price"><span x-text="new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(item.price)||0)"></span><span aria-hidden="true" x-show="isOpen(sel)">＋</span></div>
+                <p x-show="gpqTotal(item)>0" x-text="gpqTotal(item)+' en carrito'"></p>
+              </div>
+            </button>
+            <button class="ratio-fav" :aria-label="'Favorito: '+item.name" :aria-pressed="isMenuFavorite(item)" @click="toggleMenuFavorite(item)" x-text="isMenuFavorite(item)?'♥':'♡'"></button>
+          </article>
         </template>
       </div>
+      <button x-show="pgRecommended" class="chip" style="margin-top:.8rem;" @click="pgRecommended=null">Ver toda la carta</button>
     </div>
     <!-- cart bar (collapsed summary) -->
     <div x-show="pgc.length>0" class="pg-cartbar" @click="pgCartOpen=true">
@@ -4402,7 +4434,7 @@ Alpine.data('app',()=>({
 
   ao:null, aoId:null, pgc:[], pgm:[], placing:false, _orderUnsub:null, pgMenuLoading:false, _pgMenuUnsub:null,
   pgNote:'', mItem:false, custItem:null, custSel:[], itemQty:1, addedToCart:false,
-  pgSearch:'', pgCat:'Todo', pgCartOpen:false, confirmSend:false,
+  pgSearch:'', pgCat:'Todo', pgCartOpen:false, confirmSend:false, pgFavoritesOnly:false, pgRecommended:null, pgFavs:[],
   sd:{current:0,best:0},
   _lastVisitKey:'', _rawStreakCurrent:0,
   wc:[0,0,0,0,0,0,0],
@@ -5825,7 +5857,7 @@ Alpine.data('app',()=>({
   async openPG(c){
     if(!c || !c.id){ this.toast2('Cafetería no disponible','⚠️'); return; }
     if(this.ao){this.toast2('Ya tienes un pedido activo','🛵');this.go('tracking');return;}
-    this.sel=c; this.pgc=[]; this.pgm=[]; this.pgSearch=''; this.pgCat='Todo';
+    this.sel=c; this.pgc=[]; this.pgm=[]; this.pgSearch=''; this.pgCat='Todo'; this.pgFavoritesOnly=false; this.pgRecommended=null; this.loadMenuFavorites(c.id);
     this.pgMenuLoading=true; this.mPG=true;
     try{
       const{db,collection,onSnapshot}=window.__tf;
@@ -5833,7 +5865,8 @@ Alpine.data('app',()=>({
       this._pgMenuUnsub=onSnapshot(
         collection(db,'artifacts',c.id,'public','data','menu'),
         snap=>{
-          this.pgm=snap.docs.map(d=>({did:d.id,...d.data()})).filter(i=>i.available!==false);
+          this.pgm=snap.docs.map(d=>({...d.data(),did:d.id})).filter(i=>i.available!==false);
+          if(this.pgRecommended&&!this.pgm.some(i=>this.menuKey(i)===this.pgRecommended))this.pgRecommended=null;
           this.pgMenuLoading=false;
         },
         err=>{
@@ -5902,6 +5935,26 @@ Alpine.data('app',()=>({
     }catch(e){}
   },
 
+  menuKey(item){return String(item.did||item.id||'');},
+  menuFavoritesKey(cafeId){ return 'tamper_menu_favs_'+String(this.fbUser?.uid||this.u?.uid||'guest')+'_'+cafeId; },
+  loadMenuFavorites(cafeId){
+    try{this.pgFavs=JSON.parse(localStorage.getItem(this.menuFavoritesKey(cafeId))||'[]');if(!Array.isArray(this.pgFavs))this.pgFavs=[];}catch(e){this.pgFavs=[];}
+  },
+  isMenuFavorite(item){return !!this.menuKey(item)&&this.pgFavs.includes(this.menuKey(item));},
+  toggleMenuFavorite(item){
+    const k=this.menuKey(item);if(!k||!this.sel)return;
+    this.pgFavs=this.isMenuFavorite(item)?this.pgFavs.filter(x=>x!==k):[...this.pgFavs,k];
+    try{localStorage.setItem(this.menuFavoritesKey(this.sel.id),JSON.stringify(this.pgFavs));}catch(e){}
+  },
+  recommendMenu(){
+    const pool=(this.pgm||[]).filter(i=>this.menuKey(i));
+    if(!pool.length){this.toast2('La carta aún no tiene productos','☕');return;}
+    const favorites=pool.filter(i=>this.isMenuFavorite(i));
+    const candidates=(favorites.length?favorites:pool).filter(i=>this.menuKey(i)!==this.pgRecommended);
+    const chosen=(candidates.length?candidates:(favorites.length?favorites:pool));
+    this.pgRecommended=this.menuKey(chosen[Math.floor(Math.random()*chosen.length)]);
+    this.pgCat='Todo';this.pgSearch='';this.pgFavoritesOnly=false;
+  },
   get pgCategories(){
     const cats=['Todo'];
     (this.pgm||[]).forEach(i=>{ const c=i.category||i.categoria; if(c&&!cats.includes(c))cats.push(c); });
@@ -5909,6 +5962,8 @@ Alpine.data('app',()=>({
   },
   get pgmFiltered(){
     let list=this.pgm||[];
+    if(this.pgFavoritesOnly) list=list.filter(i=>this.isMenuFavorite(i));
+    if(this.pgRecommended) list=list.filter(i=>this.menuKey(i)===this.pgRecommended);
     if(this.pgCat&&this.pgCat!=='Todo') list=list.filter(i=>(i.category||i.categoria)===this.pgCat);
     if(this.pgSearch){
       const q=this.pgSearch.toLowerCase();
@@ -5964,7 +6019,8 @@ Alpine.data('app',()=>({
   rpgIdx(idx){ this.pgc.splice(idx,1); if(this.pgc.length===0)this.pgCartOpen=false; },
 
   async placePG(){
-    if(!this.sel||!this.pgc.length)return;
+    if(!this.sel||!this.pgc.length||this.placing)return;
+    if(!this.isOpen(this.sel)){this.toast2('La cafetería está cerrada','🕐');this.confirmSend=false;return;}
     const fresh=this.cafes.find(c=>c.id===this.sel.id);
     if(fresh&&!this.isOpen(fresh)){this.toast2('La cafetería acaba de cerrar','🕐');this.confirmSend=false;this.mPG=false;return;}
     this.placing=true;
